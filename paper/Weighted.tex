@@ -1,0 +1,429 @@
+% XeLaTeX with Times New Roman, or pdfLaTeX.
+\documentclass[12pt,reqno,a4paper]{amsart}
+\usepackage{amsmath,amssymb,iftex,booktabs,pict2e}
+\usepackage[a4paper,textwidth=155mm,textheight=238mm,centering]{geometry}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}[SmallCapsFont={Times New Roman Bold}]}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Weighted slow coloring and three forbidden induced subgraphs},
+ pdfauthor={Manas Agarwal (project director)},pdfsubject={Graph coloring games}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\sm}{\smallsetminus}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+\title[Weighted slow coloring]{Weighted slow coloring and\\three forbidden induced subgraphs}
+\author[Manas Agarwal]{Manas Agarwal\quad\textnormal{(project director)}}
+\address{Independent researcher, United States}
+\email{2manasagarwal@gmail.com}
+\date{29 December 2026}
+\subjclass[2020]{Primary 05C57, Secondary 05C15, 05C69}
+\keywords{slow coloring, chromatic sum, claw-free graph, fork, independent set}
+\thanks{Manas Agarwal directed the project. OpenAI Codex developed the proofs,
+wrote the Lean formalization and drafted the paper. See Section~1 for details.}
+
+\begin{abstract}
+In a vertex-weighted slow-coloring game, when is Lister's best
+strategy simply to mark every remaining vertex? We characterize the
+weightings for which this holds on every induced subgraph. At each
+vertex, the weight of any independent set of neighbors, after one
+arbitrary member is removed, must be at most the weight of the vertex.
+A graph admits such a positive weighting precisely when it contains
+no induced fork, banner or $K_{2,3}$. Among admissible weightings
+bounded below by one there is a pointwise least one. It is integral
+and has an explicit formula in terms of neighborhood independence
+numbers. The characterizations and the coloring bound are formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{The game and the two questions}
+
+Consider three jobs $a,v,b$ with $v$ in conflict with both other
+jobs, which are compatible. Assign weights $1,1,2$, respectively.
+In a fixed schedule of unit jobs the best choice is to run $a$ and
+$b$ in the first round and $v$ in the second. The total weighted
+completion time is five. Now suppose an adversary offers just $v$
+and $b$ in the first round, and we pay only for jobs offered.
+If we run $v$, we pay for $b$ again. If we run $b$, the adversary
+can offer $a$ and $v$ together next. Either way, the total is at
+least six. Which graphs and weights rule out this advantage, even
+after some of the jobs have been removed?
+
+Let $G$ be a finite simple graph with weights $w(v)>0$. Write
+$w(A)=\sum_{v\in A} w(v)$. In each round Lister marks a nonempty
+set $M$ of remaining vertices and scores $w(M)$. Painter gives a fresh
+color to a nonempty independent set $I\subseteq M$, removing it from
+play. All marks are erased. Write $s_w(G)$ for the optimal total over
+the game, with Lister maximizing and Painter minimizing. Mahoney,
+Puleo and West \cite{MPW} studied the game with unit weights.
+
+Marking all remaining vertices always yields the
+\emph{weighted chromatic sum} under optimal replies,
+\[
+  \Sigma_w(G)=\min_c\sum_{v\in V(G)} w(v)(c(v)+1),
+\]
+where $c$ ranges over proper colorings by nonnegative integers.
+Indeed, the first color is zero, so $c(v)+1$ counts rounds through
+completion. This is the unit-job case of scheduling with conflicts
+and weighted completion times \cite{GHKS}. We call $w$
+\emph{admissible} on $G$ if $s_w(H)=\Sigma_w(H)$ for every induced
+subgraph $H$ with its inherited weights.
+
+Ireland \cite[Theorem~1.5]{I} proved that for unit weights equality
+holds on every claw-free graph. The claw itself has score six and
+chromatic sum five. Thus the unit weighting is admissible exactly on
+claw-free graphs. We ask first how to test arbitrary weights, and
+then which graphs admit any positive weights at all.
+
+\begin{theorem}\label{star}
+A positive weighting $w$ is admissible if and only if, for every
+vertex $v$, every independent $L\subseteq N(v)$ and every $y\in L$,
+\begin{equation}\label{local}
+          w(L\sm\{y\})\le w(v).
+\end{equation}
+\end{theorem}
+
+It suffices to omit a lightest member. For unit weights this permits
+at most two independent neighbors. For general weights, even a
+three-vertex path can fail the test, as in the opening example.
+
+\begin{theorem}\label{least}
+The following conditions on a graph $G$ are equivalent.
+\begin{enumerate}
+\item[\rm (i)] Some positive weighting is admissible.
+\item[\rm (ii)] $G$ has no induced fork, banner or $K_{2,3}$.
+\item[\rm (iii)] The following weighting is admissible, where
+$\alpha$ denotes the independence number.
+\begin{equation}\label{canonical}
+     p(v)=\max\{1,\,\alpha(G[N(v)])-1\}.
+\end{equation}
+\end{enumerate}
+When these conditions hold, $p$ is the pointwise least admissible
+weighting with all weights at least one.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1mm}
+\newcommand{\nodeat}[2]{\put(#1,#2){\circle*{1.6}}}
+\newcommand{\edgeat}[4]{\qbezier(#1,#2)(#1,#2)(#3,#4)}
+\newcommand{\basegraph}{%
+  \edgeat{0}{0}{14}{10}\edgeat{0}{0}{14}{0}\edgeat{0}{0}{14}{-10}
+  \edgeat{28}{0}{14}{10}
+  \nodeat{0}{0}\nodeat{28}{0}\nodeat{14}{10}\nodeat{14}{0}\nodeat{14}{-10}
+  \put(-2,0){\makebox(0,0)[r]{$v$}}\put(30,0){\makebox(0,0)[l]{$x$}}}
+\begin{picture}(130,31)(-4,-18)
+  \put(0,0){\begin{picture}(0,0)
+    \basegraph\put(14,-16){\makebox(0,0){Fork}}
+  \end{picture}}
+  \put(47,0){\begin{picture}(0,0)
+    \basegraph\edgeat{28}{0}{14}{0}\put(14,-16){\makebox(0,0){Banner}}
+  \end{picture}}
+  \put(94,0){\begin{picture}(0,0)
+    \basegraph\edgeat{28}{0}{14}{0}\edgeat{28}{0}{14}{-10}
+    \put(14,-16){\makebox(0,0){$K_{2,3}$}}
+  \end{picture}}
+\end{picture}
+\caption{The three obstructions. The middle vertices form an independent
+triple. The fifth vertex $x$ misses the center $v$ and sees one, two
+or three leaves.}
+\label{fig}
+\end{figure}
+
+For $n\ge3$, \eqref{canonical} uses integers between $1$ and $n-2$.
+The upper endpoint is necessary on the star $K_{1,n-1}$. By
+\eqref{local} its center must weigh at least $n-2$ under this
+normalization. Thus allowing arbitrary positive real weights gives
+no additional graphs.
+
+\subsection*{Methodology}
+Manas Agarwal set the research objective and directed the project.
+OpenAI Codex (GPT-6) searched the literature, formulated the weighted
+questions, developed the arguments, wrote the Lean proofs and Python
+checks, and drafted the manuscript and references. The proofs below
+are independent of the numerical checks. Section~\ref{check} gives
+the source and verification details.
+
+\section{A coloring bound}
+
+Subtract one mark per vertex from both totals. Write
+$F_w(G)=s_w(G)-w(V(G))$ and $C_d(c)=\sum_v d(v)c(v)$ on the
+domain of a coloring $c$. For a nonempty graph the recurrence is
+\begin{equation}\label{game}
+ F_w(G)=\max_{M\ne\varnothing}
+   \min_{\substack{\varnothing\ne I\subseteq M\\ I\text{ independent}}}
+     \bigl(w(M\sm I)+F_w(G-I)\bigr),
+\end{equation}
+with initial value $F_w(\varnothing)=0$. The subtraction explains
+why only uncolored marked vertices are charged. For any graph,
+marking all remaining vertices proves $\min_c C_w(c)\le F_w(G)$.
+
+The following upper bound allows the weights used to pay for colors
+to differ from the amounts charged by Lister. This makes the bound
+applicable even if \eqref{local} fails.
+
+\begin{theorem}\label{budget}
+Suppose $d(v)\ge w(v)$ for all vertices and
+\begin{equation}\label{allow}
+    d(v)\ge w(L\sm\{y\})
+   \qquad (L\subseteq N(v)\text{ independent},\ y\in L).
+\end{equation}
+Then $F_w(G)\le C_d(c)$ for every proper coloring $c$.
+\end{theorem}
+
+Ireland handles unit weights on claw-free graphs by analyzing paths
+and cycles between two independent color classes
+\cite[Section~4]{I}. With weights, the number of vertices on either
+side no longer controls the cost. We use \eqref{allow} to deal with
+one vertex at a time.
+
+\begin{lemma}\label{exchange}
+Let $A,B$ be disjoint independent sets and $N\subseteq B$. Under
+the assumptions of Theorem~\ref{budget} there is a set
+$X\subseteq A\cup N$ such that $X$ and $(A\cup B)\sm X$ are
+independent and
+\begin{equation}\label{exchangeineq}
+ w(N)+w(A)\le w(X)+d(A).
+\end{equation}
+We can take $X\ne\varnothing$ whenever $A\cup N\ne\varnothing$.
+\end{lemma}
+\begin{proof}
+Induct on $|A|$. If no vertex in $A$ sees a member of $B\sm N$,
+take $X=N$ when $N$ is nonempty, and $X=A$ otherwise. Both choices
+work since $d(A)\ge w(A)$.
+
+Otherwise take $a\in A$ adjacent to $y\in B\sm N$ and put
+$D=N\cap N_G(a)$. The independent set $D\cup\{y\}$ gives
+$w(D)\le d(a)$. Apply induction with $a$ removed from $A$ and
+$D$ removed from $N$, keeping $B$ fixed. Add $a$ to the resulting
+set $X'$. There is no edge from $a$ to $X'$, since all its neighbors
+in $N$ were removed. The complement is unchanged. On the left of
+\eqref{exchangeineq} we have restored $w(D)+w(a)$, and on the
+right $w(a)+d(a)$, which is enough.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{budget}]
+For any mark $M$ we construct an independent $X\subseteq M$
+and a proper coloring $c'$ of $G-X$ such that
+\begin{equation}\label{pay}
+ w(M\sm X)+ C_d(c')\le C_d(c).
+\end{equation}
+We allow an empty mark for the recursion and require $X\ne\varnothing$
+when $M\ne\varnothing$. Induct on an upper bound for the colors.
+For bound zero the graph is independent, so take $X=M$ and keep
+the remaining colors.
+
+Let $B$ be the color-zero class, $T=V(G)\sm B$, $N=M\cap B$
+and $M_T=M\cap T$. Apply the induction hypothesis to $G[T]$
+with mark $M_T$ and coloring $c-1$. It gives a set $A\subseteq M_T$
+and a coloring $q$ of $T\sm A$ satisfying
+\[
+ w(M_T\sm A)+C_d(q)\le C_d(c)-d(T).
+\]
+Use Lemma~\ref{exchange} with these $A,B,N$ to get $X$.
+It is a legal response for a nonempty mark, since either $N$ is
+nonempty or $M_T$ is nonempty and hence $A$ is nonempty.
+Give $(A\cup B)\sm X$ color zero and put $q+1$ on $T\sm A$.
+The coloring is proper and its cost is $C_d(q)+d(T\sm A)$.
+Rearranging \eqref{exchangeineq} gives
+\[
+ w(M\sm X)\le w(M_T\sm A)+d(A).
+\]
+Adding proves \eqref{pay}. Finally, \eqref{allow} persists under
+deleting vertices. Apply \eqref{pay} at each successive round.
+The costs telescope, proving the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{star}]
+If \eqref{local} holds, take $d=w$ in Theorem~\ref{budget}
+on every induced subgraph. Together with the lower bound from
+marking all vertices this gives equality.
+
+For the converse, let $L$ be independent in $N(v)$, take $y\in L$
+and put $D=L\sm\{y\}$. Suppose $w(D)>w(v)$. In the induced
+star on $\{v\}\cup L$, coloring all leaves before $v$ costs $w(v)$
+in excess units. Lister marks $v$ and $D$. If Painter takes $v$,
+the first round costs $w(D)$. Otherwise the round costs at least
+$w(v)$ and leaves the edge $vy$, on which another positive charge
+is forced by marking both endpoints. In either case Lister beats
+the stated coloring, contradicting admissibility.
+\end{proof}
+
+In particular, no fixed upper bound on the order of the induced
+stars tested in Theorem~\ref{star} suffices for prescribed weights.
+For $t\ge3$ take a star with $t$ unit leaves and center weight
+$t-2$. It fails \eqref{local}, but every proper induced subgraph
+passes.
+
+\section{Which graphs admit weights?}
+
+Write $N[v]=N(v)\cup\{v\}$. We say that $v$ dominates $a$ if
+$N[a]\subseteq N[v]$. A \emph{claw} is an induced $K_{1,3}$.
+By Figure~\ref{fig}, excluding the three graphs in
+Theorem~\ref{least} is equivalent to the following condition.
+\begin{equation}\label{dom}
+ \text{Every claw center dominates each of its three leaves.}
+\end{equation}
+Indeed, a failure provides a neighbor $x$ of one leaf outside
+$N[v]$. The number of leaves it sees determines which of the three
+graphs occurs.
+
+The key to the sufficiency of \eqref{dom} is the difference between
+two leaves and three. With two leaves we transfer a large independent
+set from a neighbor to the center. With three or more leaves we can
+expand them simultaneously.
+
+\begin{lemma}\label{path}
+Assume \eqref{dom}. On an induced path $a,v,y$ one has
+$p(a)\le p(v)$.
+\end{lemma}
+\begin{proof}
+It suffices to treat $p(a)>1$. Choose an independent set
+$L\subseteq N(a)$ of size $p(a)+1\ge3$. Every member is dominated
+by $a$, since it occurs with two others on a claw at $a$.
+The vertex $v$ cannot belong to $L$ since it has a neighbor $y$
+outside $N[a]$. If $v$ missed two members of $L$, those two
+together with $v$ would be independent leaves of a claw at $a$,
+again impossible. Thus at least $p(a)$ members of $L$ are adjacent
+to $v$. The vertex $y$ is distinct from and nonadjacent to all
+members of $L$ by domination. Adding $y$ gives at least $p(a)+1$
+independent neighbors of $v$.
+\end{proof}
+
+\begin{lemma}\label{expand}
+Assume \eqref{dom}. If $L\subseteq N(v)$ is independent and
+$|L|\ge3$, then for every $y\in L$,
+\[
+        \sum_{a\in L\sm\{y\}}p(a)\le p(v).
+\]
+\end{lemma}
+\begin{proof}
+For each $a\in L\sm\{y\}$ choose a set $A_a$ as follows. For
+$p(a)=1$ put $A_a=\{a\}$. Otherwise choose $p(a)$ members
+of an independent set of $p(a)+1$ neighbors of $a$. Each member
+of $A_a$ is dominated by $a$, by \eqref{dom} or by reflexivity.
+
+The center $v$ dominates $a$. It follows that $A_a\subseteq N[v]$.
+In fact $v\notin A_a$, since $v$ sees $y$ and $a$ does not,
+so $a$ cannot dominate $v$. Also $y$ is distinct from and
+nonadjacent to every member of $A_a$.
+
+If $a,b$ are distinct members of $L\sm\{y\}$, then $A_a$ and
+$A_b$ are disjoint with no edges between them. To see this, suppose
+$x\in A_a$ and $z\in A_b$ coincide or are adjacent. Then
+$z\in N[x]\subseteq N[a]$, whence
+$a\in N[z]\subseteq N[b]$, a contradiction.
+Consequently $\{y\}\cup\bigcup_{a\ne y} A_a$, with the union over
+the other leaves, is an independent set in $N(v)$ of size
+$1+\sum_{a\ne y}p(a)$. Now use \eqref{canonical}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{least}]
+An admissible weighting has $w(v)>w(a)$ whenever $a$ is a leaf
+of a claw at $v$, by \eqref{local} and positivity. A neighbor
+$x$ of $a$ outside $N[v]$ would give $w(a)\ge w(v)$ by the
+same test on the path $v,a,x$. This proves (i) implies (ii).
+
+Assume (ii). To check \eqref{local} for $p$, the case of a single
+neighbor costs zero. Use Lemma~\ref{path} for two neighbors and
+Lemma~\ref{expand} for three or more. Thus (iii) follows from
+Theorem~\ref{star}, and (iii) implies (i).
+
+Finally, if $w$ is admissible and all weights are at least one,
+omit one vertex from a largest nonempty independent neighborhood
+of $v$ in \eqref{local}. This gives
+$w(v)\ge\alpha(G[N(v)])-1$. Together with the normalization the
+claim follows, including for isolated vertices.
+\end{proof}
+
+\section{Recognition and verification}\label{check}
+
+\subsection*{Independent-set queries}
+The three forbidden induced graphs can be tested by examining
+five-vertex subsets. Once the graph passes, one can compute $p$
+using one maximum independent set in each open neighborhood.
+For prescribed positive rational weights, define
+\[
+ R(v,y)=N(v)\sm N[y]\qquad(vy\in E(G)).
+\]
+Theorem~\ref{star} asks whether the maximum weight of an independent
+set in $G[R(v,y)]$ is at most $w(v)$ for each ordered pair of
+adjacent vertices. Indeed, such a set can be extended by $y$,
+and every possible set left over in \eqref{local} arises this way.
+
+These tests give polynomial-time recognition in both versions.
+For the prescribed-weight test first reject graphs containing a
+forbidden configuration by Theorem~\ref{least}. All graphs passed
+to the independent-set algorithm are then induced subgraphs of a
+fork-free graph. Apply the polynomial-time maximum-weight
+independent-set algorithm of Lozin and Milani\v{c} \cite{LM},
+with unit weights for \eqref{canonical}. There are at most
+$2|E(G)|$ queries for prescribed weights. Rational weights can be
+scaled to integers by multiplying by the product of the denominators,
+whose bit length is at most the sum of their bit lengths.
+
+\subsection*{Formal proof and numerical checks}
+The \href{https://github.com/lostden/weighted-slow-coloring}
+{\texttt{weighted-slow-coloring}} repository uses Lean 4.35.0 and Mathlib. The modules
+\texttt{Value} and \texttt{Bounds} prove existence and uniqueness
+of the value in \eqref{game} and the comparison with coloring costs.
+Theorems \texttt{star\_test}, \texttt{characterization},
+\texttt{formula}, \texttt{canonical\_works} and
+\texttt{pointwise\_minimal} give the two characterizations and the
+least weighting. The reduction to independent-set queries is
+formalized in \texttt{Queries}. The running-time observation uses
+the external algorithm in \cite{LM}. The Lean development does
+not implement or verify that algorithm.
+
+For a separate finite check, \texttt{verify.py} evaluates
+\eqref{game} by enumerating all legal moves. It computes the
+minimum coloring cost by restricting Lister to the full remaining
+set. On all labeled graphs through order five we used all weight
+vectors with entries in $\{1,2\}$, the vector $p$, and the weights
+$1,\ldots,n$ in label order. Removing duplicates within each graph
+gave $34\,968$ tests. A second run on the $1\,253$ graphs of the
+graph atlas \cite{Atlas} in \texttt{igraph} 1.0.0, using unit weights, $p$, and the label
+order, gave $3\,326$ tests. In both runs the results agreed with
+the theorems. The Lean proofs use none of these enumerations.
+
+\begin{thebibliography}{9}
+\bibitem{GHKS}
+R. Gandhi, M. M. Halld\'orsson, G. Kortsarz and H. Shachnai,
+\href{https://doi.org/10.1145/1328911.1328922}
+{Improved bounds for scheduling conflicting jobs with minsum criteria},
+\emph{ACM Trans. Algorithms} \textbf{4} (2008), no.~1, article~11.
+
+\bibitem{I}
+D. Ireland, \emph{Slow coloring of $k$-trees and of claw-free graphs},
+preprint, December 2026,
+\href{https://hexagonmath.org/2612.07336}{Hexagon 2612.07336}.
+\href{https://github.com/dylanireland/slow-coloring-k-trees/blob/c88435031cfe20d1ff9ea1686033e8ff8d42e32e/paper.tex}
+{Version consulted}.
+
+\bibitem{LM}
+V. V. Lozin and M. Milani\v{c},
+\href{https://doi.org/10.1016/j.jda.2008.04.001}
+{A polynomial algorithm to find an independent set of maximum weight in a fork-free graph},
+\emph{J. Discrete Algorithms} \textbf{6} (2008), 595--604.
+
+\bibitem{MPW}
+T. Mahoney, G. J. Puleo and D. B. West, Online sum-paintability:
+the slow-coloring game, \emph{Discrete Math.} \textbf{341} (2018),
+1084--1093. \href{https://arxiv.org/abs/1507.06513v2}{arXiv:1507.06513v2}.
+
+\bibitem{Atlas}
+R. C. Read and R. J. Wilson, \emph{An Atlas of Graphs},
+Oxford University Press, 1998.
+\end{thebibliography}
+\end{document}

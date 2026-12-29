@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Cite this version of the project. Manas Agarwal directed the project. OpenAI Codex developed the mathematics and wrote the proof files and manuscript."
+title: "Weighted slow coloring and three forbidden induced subgraphs"
+type: software
+authors:
+  - family-names: "Agarwal"
+    given-names: "Manas"
+    orcid: "https://orcid.org/0009-0008-1841-3619"
+version: "1.0.0"
+repository-code: "https://github.com/lostden/weighted-slow-coloring"
+license: "Apache-2.0"
+abstract: "A local criterion for equality with the weighted chromatic sum, three obstructions to feasibility and a least integral weighting. Paper and Lean 4 proofs."

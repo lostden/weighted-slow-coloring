@@ -1,0 +1,22 @@
+{
+  "title": "Weighted slow coloring and three forbidden induced subgraphs",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Agarwal, Manas",
+      "affiliation": "Independent researcher, United States",
+      "orcid": "0009-0008-1841-3619"
+    }
+  ],
+  "description": "<p>We characterize when a weighted slow-coloring game and a fixed coloring have the same value on every induced subgraph. A graph admits such weights if and only if it contains no induced fork, banner or K2,3. The least admissible weighting with all weights at least one is given explicitly.</p><p>Manas Agarwal directed the project. OpenAI Codex (GPT-6) developed the question and results, wrote the code and formal proofs, and drafted the manuscript.</p>",
+  "license": "Apache-2.0",
+  "keywords": [
+    "graph-theory",
+    "slow-coloring",
+    "combinatorial-games",
+    "lean4",
+    "mathlib",
+    "formal-verification"
+  ],
+  "version": "1.0.0"
+}

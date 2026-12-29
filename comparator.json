@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Weighted.Queries",
+  "theorem_names": [
+    "Weighted.has_value",
+    "Weighted.unique_value",
+    "Weighted.all_mark",
+    "Weighted.weighted_bound",
+    "Weighted.star_test",
+    "Weighted.characterization",
+    "Weighted.canonical_works",
+    "Weighted.linear_bound",
+    "Weighted.formula",
+    "Weighted.pointwise_minimal",
+    "Weighted.unit_weights",
+    "Weighted.independent_queries"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

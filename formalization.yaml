@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Weighted slow coloring and three forbidden induced subgraphs"
+  description: >-
+    Lister marks vertices with positive real weights, collecting the sum of their
+    weights. Painter removes a nonempty independent subset of the mark. This game
+    has the same value as the minimum weighted chromatic sum on every induced
+    subgraph precisely when every independent set of neighbors of a vertex v,
+    with any one member omitted, has weight at most the weight of v. A finite
+    graph admits such a weighting exactly when it has no induced fork, banner or
+    K2,3. The least admissible weights bounded below by one are the neighborhood
+    independence numbers minus one, with a floor of one. We prove a general
+    coloring bound and reduce the test for given weights to maximum-weight
+    independent-set queries.
+  authors: ["Manas Agarwal"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Manas Agarwal"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C57", "05C15", "05C69"]
+
+sources:
+  - title: "Weighted slow coloring and three forbidden induced subgraphs"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/weighted-slow-coloring/blob/main/paper/Weighted.tex"
+    location: "Sections 1 to 4, especially Theorems 1, 2 and 3"
+    relationship: formalizes
+    note: >-
+      Companion manuscript prepared in this project. The weighted questions, exchange
+      argument, forbidden configurations and least weighting are the work of this project.
+      The project director and AI roles are detailed under automation.
+  - title: "Slow coloring of k-trees and of claw-free graphs"
+    authors: ["Dylan Ireland"]
+    type: paper
+    id: "https://hexagonmath.org/2612.07336"
+    location: "Theorem 1.5 and Section 4"
+    relationship: adapts
+    note: >-
+      Ireland proves the unit-weight case for claw-free graphs, with the hereditary
+      converse explained after the theorem. The new exchange lemma treats weights
+      without decomposing the two classes into paths and cycles. Version consulted at
+      https://github.com/dylanireland/slow-coloring-k-trees/blob/c88435031cfe20d1ff9ea1686033e8ff8d42e32e/paper.tex
+  - title: "Online Paintability: The Slow-Coloring Game"
+    authors: ["Thomas Mahoney", "Gregory J. Puleo", "Douglas B. West"]
+    id: "https://arxiv.org/abs/1507.06513v2"
+    type: paper
+    location: "Game definition and Theorem 2.2"
+    relationship: adapts
+    note: "Weighted analogue of the all-mark lower bound."
+  - title: "Improved bounds for scheduling conflicting jobs with minsum criteria"
+    authors: ["Rajiv Gandhi", "Magnús M. Halldórsson", "Guy Kortsarz", "Hadas Shachnai"]
+    id: "https://doi.org/10.1145/1328911.1328922"
+    type: paper
+    relationship: background
+    note: "Scheduling interpretation of the fixed coloring problem."
+  - title: "A polynomial algorithm to find an independent set of maximum weight in a fork-free graph"
+    authors: ["Vadim V. Lozin", "Martin Milanič"]
+    id: "https://doi.org/10.1016/j.jda.2008.04.001"
+    type: paper
+    relationship: background
+    note: "External algorithm used only in the informal running-time observation."
+  - title: "An Atlas of Graphs"
+    authors: ["Ronald C. Read", "Robin J. Wilson"]
+    type: book
+    relationship: background
+    location: "Oxford University Press, 1998"
+    note: "Finite cross-checks via igraph 1.0.0, outside the Lean proof."
+
+status:
+  scope: >-
+    Real positive weights on finite induced positions. The recurrence, coloring
+    inequalities, local and structural characterizations, canonical integral
+    weighting, linear bound, pointwise minimality, unit specialization and
+    independent-set reduction are proved. The formalization does not implement
+    the external polynomial-time algorithm or make a complexity claim.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        Manas Agarwal commissioned research with full proofs, Lean verification,
+        manuscript preparation and dissemination. Codex formulated the questions.
+      tool_setup: >-
+        Literature search, Lean 4 and Mathlib, Lake, kernel replay, LaTeX and
+        separate Python minimax computations with optional igraph atlas data.
+  notes: >-
+    Manas Agarwal directed the project. OpenAI Codex developed the arguments,
+    wrote the code and Lean proofs, and drafted the manuscript. The twelve
+    intentional statement holes in the independent Challenge.lean are excluded
+    from the solution counts.
+
+fidelity:
+  divergences: >-
+    Value and cost both subtract the same baseline of one charge per vertex.
+    A zero-based coloring is used, so cost is precisely weighted excess.
+    Positions are induced graphs on finite sets over a type with decidable
+    equality. Clean means that each claw center dominates every leaf. The only
+    possible failures are the three configurations described in Figure 1.
+    Positivity is used in the necessity proof. Pointwise minimality assumes
+    all weights are at least one.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Codex checked the statements against the manuscript, audited axiom dependencies,
+    and ran separate numerical checks. No independent human review is claimed.
+
+alignment:
+  namespace: "Weighted"
+  statements:
+    - {source: "Section 2, recurrence (3)", lean: "Weighted.has_value", module: "Weighted.Value", status: "proved"}
+    - {source: "Section 2, recurrence (3)", lean: "Weighted.unique_value", module: "Weighted.Value", status: "proved"}
+    - {source: "Section 2, lower bound from marking all remaining vertices", lean: "Weighted.all_mark", module: "Weighted.Bounds", status: "proved"}
+    - {source: "Theorem 3", lean: "Weighted.weighted_bound", module: "Weighted.Bounds", status: "proved"}
+    - {source: "Theorem 1", lean: "Weighted.star_test", module: "Weighted.Test", status: "proved"}
+    - {source: "Theorem 2, parts (i) and (ii)", lean: "Weighted.characterization", module: "Weighted.Weights", status: "proved"}
+    - {source: "Theorem 2, part (iii)", lean: "Weighted.canonical_works", module: "Weighted.Weights", status: "proved"}
+    - {source: "Bound after Theorem 2", lean: "Weighted.linear_bound", module: "Weighted.Degree", status: "proved"}
+    - {source: "Theorem 2, formula (2)", lean: "Weighted.formula", module: "Weighted.Weights", status: "proved"}
+    - {source: "Theorem 2, minimality", lean: "Weighted.pointwise_minimal", module: "Weighted.Degree", status: "proved"}
+    - {source: "Section 1, Ireland Theorem 1.5 and its hereditary converse", lean: "Weighted.unit_weights", module: "Weighted.Weights", status: "proved"}
+    - {source: "Section 4, independent-set queries", lean: "Weighted.independent_queries", module: "Weighted.Queries", status: "proved"}
+
+acknowledgements: "Lean and Mathlib"
